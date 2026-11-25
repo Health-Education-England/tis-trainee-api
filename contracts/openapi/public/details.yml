@@ -204,7 +204,7 @@ paths:
           description: |
             Bad Request. The body is a problem detail.
 
-            - If the request breaks one of the rules in this contract, the title is "Validation failure", and `errors` lists each failure as a `BodyValidationError`: a `pointer` to the field, such as `#/changes[0]/wte`, and a `detail`.
+            - If the request breaks one of the rules in this contract, the title is "Validation failure", and `errors` lists each failure as a `BodyValidationError`: a `pointer` to the field, such as `#/changes/0/wte`, and a `detail`.
             - If a field's value can't be read, for example because of a malformed date, an unknown enum value or a fractional number of months, the title is also "Validation failure", and `errors` has one entry: a `pointer` to the first such field, with the `detail` "Invalid value.". No other rule is checked.
             - If the body as a whole can't be read, for example because it's missing or isn't valid JSON, there's no `errors`.
   /api/cct/specialties:
@@ -364,15 +364,15 @@ components:
             The errors that would stop the calculation being saved. Never `null`, and empty when the calculation can be saved.
 
             They're for the rules that only saving checks:
-            - a change that starts before `programmeDetails.startDate` gets an error at `#/changes[i]/startDate`;
-            - a change that starts after `result.cctDate` gets one at `#/changes[i]/startDate`, and a change that ends after it gets one at `#/changes[i]/endDate`;
-            - a grade not in the grade progression gets "<grade> is not part of this programme's grade progression." at `#/programmeDetails/additionalTrainingTime[i]/grade`, `#/programmeDetails/acceleratedTrainingTime[i]/grade`, `#/programmeDetails/skippedGrade` or `#/programmeDetails/eighteenMonthFinalGrade`. The skipped grade is checked against the progression without the skip, and the 18-month grade can't be the skipped grade;
+            - a change that starts before `programmeDetails.startDate` gets an error at `#/changes/i/startDate`;
+            - a change that starts after `result.cctDate` gets one at `#/changes/i/startDate`, and a change that ends after it gets one at `#/changes/i/endDate`;
+            - a grade not in the grade progression gets "<grade> is not part of this programme's grade progression." at `#/programmeDetails/additionalTrainingTime/i/grade`, `#/programmeDetails/acceleratedTrainingTime/i/grade`, `#/programmeDetails/skippedGrade` or `#/programmeDetails/eighteenMonthFinalGrade`. The skipped grade is checked against the progression without the skip, and the 18-month grade can't be the skipped grade;
             - an `eighteenMonthFinalGrade` in the progression that isn't the last full year of a programme length that includes a half year gets "An 18-month final year must be the last full year of a programme length that includes a half year, such as 66 months." at `#/programmeDetails/eighteenMonthFinalGrade`;
-            - accelerated training time on a grade that isn't less than that grade's months in the progression plus its additional training time gets "Accelerated training time in <grade> must be less than <n> months." at `#/programmeDetails/acceleratedTrainingTime[i]/months`, `i` being that grade's first entry.
+            - accelerated training time on a grade that isn't less than that grade's months in the progression plus its additional training time gets "Accelerated training time in <grade> must be less than <n> months." at `#/programmeDetails/acceleratedTrainingTime/i/months`, `i` being that grade's first entry.
 
             For a change, `i` is its index in the request's `changes`; for training time, the entry's index in its list.
 
-            They match the `errors` in the 400 that saving the calculation gets: the same pointers, wording and order. They're ordered by `pointer`, then by `detail`, compared as text, so `#/changes[10]/startDate` comes before `#/changes[2]/startDate`, and `#/changes[0]/endDate` before `#/changes[0]/startDate`.
+            They match the `errors` in the 400 that saving the calculation gets: the same pointers, wording and order. They're ordered by `pointer`, then by `detail`, compared as text, so `#/changes/10/startDate` comes before `#/changes/2/startDate`, and `#/changes/0/endDate` before `#/changes/0/startDate`.
           type: array
           items:
             $ref: "#/components/schemas/BodyValidationError"
@@ -384,7 +384,7 @@ components:
       type: object
       properties:
         pointer:
-          description: The field, such as `#/changes[0]/startDate`.
+          description: The field, such as `#/changes/0/startDate`.
           type: string
         detail:
           description: Why the field breaks the rule, for example "Start date cannot be after end date."
