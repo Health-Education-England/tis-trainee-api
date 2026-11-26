@@ -176,7 +176,7 @@ paths:
 
             - If the request breaks one of the rules in this contract, the title is "Validation failure", and `errors` lists each failure as a `BodyValidationError`. That includes the rules that only saving checks, which it checks only when the request breaks no other rule:
               - the ones that `errors` lists in a `POST /api/cct/calculate` response (change dates and grade progression), with the same pointers, wording and order;
-              - the three on `programmeDetails.specialty`, `lengthOverrideNotes` and `startGradeOverrideNotes`, which `POST /api/cct/calculate` doesn't check at all.
+              - the four on `programmeDetails.specialty`, `lengthOverrideNotes`, `startGradeOverrideNotes` and `eighteenMonthFinalGradeNotes`, which `POST /api/cct/calculate` doesn't check at all.
             - If a field's value can't be read, or the body as a whole can't be, the response is the same as for `POST /api/cct/calculate`.
   /api/cct/calculate:
     post:
@@ -687,7 +687,7 @@ components:
             - DCT3
             - null
         eighteenMonthFinalGradeNotes:
-          description: Notes explaining the 18 month final grade, required and not blank when eighteenMonthFinalGrade is set.
+          description: Notes explaining the 18-month final grade. Saving requires them, not blank, when `eighteenMonthFinalGrade` is set, unless the specialty's `eighteenMonthFinalYear` is true and `lengthMonths` and `startGrade` are the specialty's own. `POST /api/cct/calculate` doesn't check that.
           type: string
           nullable: true
           maxLength: 4096
@@ -956,6 +956,7 @@ components:
         - name
         - lengthMonths
         - entryGrade
+        - eighteenMonthFinalYear
       type: object
       properties:
         name:
@@ -988,6 +989,9 @@ components:
             - DCT1
             - DCT2
             - DCT3
+        eighteenMonthFinalYear:
+          description: Whether the specialty's programme has an 18-month final year by default. True for the programmes that run 6 months past ST9, such as 90 months from ST3. While `programmeDetails.lengthMonths` and `programmeDetails.startGrade` are the specialty's own, an `eighteenMonthFinalGrade` needs no notes.
+          type: boolean
     GmcDetailsDto:
       required:
         - gmcNumber
