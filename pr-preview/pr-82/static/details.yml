@@ -809,7 +809,7 @@ components:
             - DCT2
             - DCT3
         months:
-          description: The training time, in whole months.
+          description: The training time, in whole months, at most what its list can total. That's 24 in `additionalTrainingTime` and 12 in `acceleratedTrainingTime`, where 13 to 24 gets "Training time must be a whole number of months between 1 and 12." at `#/programmeDetails/acceleratedTrainingTime/i/months`.
           type: integer
           format: int32
           minimum: 1
