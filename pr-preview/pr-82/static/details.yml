@@ -368,7 +368,7 @@ components:
             - a change that starts after `result.cctDate` gets one at `#/changes/i/startDate`, and a change that ends after it gets one at `#/changes/i/endDate`;
             - a grade not in the grade progression gets "<grade> is not part of this programme's grade progression." at `#/programmeDetails/additionalTrainingTime/i/grade`, `#/programmeDetails/acceleratedTrainingTime/i/grade`, `#/programmeDetails/skippedGrade` or `#/programmeDetails/eighteenMonthFinalGrade`. The skipped grade is checked against the progression without the skip, and the 18-month grade can't be the skipped grade;
             - an `eighteenMonthFinalGrade` in the progression that isn't the last full year of a programme length that includes a half year gets "An 18-month final year must be the last full year of a programme length that includes a half year, such as 66 months." at `#/programmeDetails/eighteenMonthFinalGrade`;
-            - accelerated training time on a grade that isn't less than that grade's months in the progression plus its additional training time gets "Accelerated training time in <grade> must be less than <n> months." at `#/programmeDetails/acceleratedTrainingTime/i/months`, `i` being that grade's first entry.
+            - accelerated training time on a grade that isn't less than the months of that grade's last year plus its additional training time gets "Accelerated training time in <grade> must be less than <n> months." at `#/programmeDetails/acceleratedTrainingTime/i/months`, `i` being that grade's first entry.
 
             For a change, `i` is its index in the request's `changes`; for training time, the entry's index in its list.
 
