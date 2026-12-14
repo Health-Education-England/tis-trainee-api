@@ -25,6 +25,8 @@ paths:
             "*/*":
               schema:
                 $ref: "#/components/schemas/CctCalculationDetailDto"
+        "400":
+          description: Bad Request. The `id` isn't a valid UUID.
         "403":
           description: Forbidden. The calculation belongs to another trainee.
         "404":
@@ -55,7 +57,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/CctCalculationDetailDto"
         "400":
-          description: Bad Request, as for `POST /api/cct/calculation`. A missing or different `id` can also get a 400 with no body, as described under `id` in `CctCalculationSaveRequestDto`.
+          description: Bad Request, as for `POST /api/cct/calculate`. A missing or different `id` can also get a 400 with no body, as described under `id` in `CctCalculationSaveRequestDto`. A non-UUID path `id` also gets a 400.
         "403":
           description: Forbidden. The calculation belongs to another trainee.
         "404":
@@ -78,6 +80,8 @@ paths:
             "*/*":
               schema:
                 type: boolean
+        "400":
+          description: Bad Request. The `id` isn't a valid UUID.
         "403":
           description: Forbidden. The calculation belongs to another trainee.
         "404":
@@ -393,7 +397,6 @@ components:
       description: A change to the trainee's programme. It takes one of the shapes in `oneOf`, decided by `type` and, for `OOPR`, by `countsTowardsCompletion`.
       required:
         - startDate
-        - endDate
         - type
       type: object
       properties:
@@ -432,7 +435,7 @@ components:
             Indicates whether time between these dates counts as training towards programme completion.
 
             Rules by `type`:
-            - `OOPR` or `OOPT`: required, may be `true` or `false`.
+            - `OOPR` or `OOPT`: optional, treated as `false` when omitted. If provided, may be `true` or `false`.
             - `LTFT`: required, must be `true` (`false` is invalid).
             - All other types: optional, treated as `false` when omitted. If provided, must be `false` (`true` is invalid).
           type: boolean
@@ -481,6 +484,7 @@ components:
     OoprCountingTowardsCompletionCctChange:
       description: An `OOPR` counted as training, credited at its `wte`.
       required:
+        - endDate
         - countsTowardsCompletion
         - wte
       type: object
@@ -502,7 +506,7 @@ components:
     OoprNotCountingTowardsCompletionCctChange:
       description: An `OOPR` not counted as training.
       required:
-        - countsTowardsCompletion
+        - endDate
       type: object
       properties:
         type:
@@ -524,7 +528,7 @@ components:
     OoptCctChange:
       description: An `OOPT`. When counted as training, it's credited at full time.
       required:
-        - countsTowardsCompletion
+        - endDate
       type: object
       properties:
         type:
@@ -543,6 +547,8 @@ components:
             - null
     OtherCctChange:
       description: Any other type of change. It never counts towards completion.
+      required:
+        - endDate
       type: object
       properties:
         type:
