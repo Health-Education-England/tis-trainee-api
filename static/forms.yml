@@ -53,6 +53,12 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/LtftFormDto_Read'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
     delete:
       tags:
         - ltft-resource
@@ -456,6 +462,12 @@ paths:
             '*/*':
               schema:
                 $ref: '#/components/schemas/LtftFormDto_Read'
+        '400':
+          description: Bad Request
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
   /api/formr-partbs:
     get:
       tags:
@@ -673,29 +685,47 @@ components:
           type: string
     CctChangeDto_Write:
       type: object
+      nullable: true
       properties:
         id:
           type: string
           format: uuid
+          nullable: true
         calculationId:
           type: string
           format: uuid
+          nullable: true
         type:
           type: string
+          nullable: true
           enum:
             - LTFT
+            - null
         wte:
+          maximum: 1
           type: number
           format: double
+          nullable: true
         startDate:
           type: string
           format: date
+          nullable: true
         endDate:
           type: string
           format: date
-        cctDate:
+          nullable: true
+    CctSnapshotDto_Write:
+      required:
+        - calculationId
+        - calculation
+      type: object
+      nullable: true
+      properties:
+        calculationId:
           type: string
-          format: date
+          format: uuid
+        calculation:
+          $ref: '#/components/schemas/CctCalculationDto'
     DeclarationsDto_Write:
       type: object
       properties:
@@ -736,6 +766,8 @@ components:
           $ref: '#/components/schemas/DiscussionsDto_Write'
         change:
           $ref: '#/components/schemas/CctChangeDto_Write'
+        cctSnapshot:
+          $ref: '#/components/schemas/CctSnapshotDto_Write'
         reasons:
           $ref: '#/components/schemas/ReasonsDto_Write'
     PersonDto_Write:
@@ -804,29 +836,47 @@ components:
           type: string
     CctChangeDto_Read:
       type: object
+      nullable: true
       properties:
         id:
           type: string
           format: uuid
+          nullable: true
         calculationId:
           type: string
           format: uuid
+          nullable: true
         type:
           type: string
+          nullable: true
           enum:
             - LTFT
+            - null
         wte:
+          maximum: 1
           type: number
           format: double
+          nullable: true
         startDate:
           type: string
           format: date
+          nullable: true
         endDate:
           type: string
           format: date
-        cctDate:
+          nullable: true
+    CctSnapshotDto_Read:
+      required:
+        - calculationId
+        - calculation
+      type: object
+      nullable: true
+      properties:
+        calculationId:
           type: string
-          format: date
+          format: uuid
+        calculation:
+          $ref: '#/components/schemas/CctCalculationDto'
     DeclarationsDto_Read:
       type: object
       properties:
@@ -879,6 +929,8 @@ components:
           $ref: '#/components/schemas/DiscussionsDto_Read'
         change:
           $ref: '#/components/schemas/CctChangeDto_Read'
+        cctSnapshot:
+          $ref: '#/components/schemas/CctSnapshotDto_Read'
         reasons:
           $ref: '#/components/schemas/ReasonsDto_Read'
         tpdEmailStatus:
@@ -1446,29 +1498,277 @@ components:
           type: string
     CctChangeDto:
       type: object
+      nullable: true
       properties:
         id:
           type: string
           format: uuid
+          nullable: true
         calculationId:
           type: string
           format: uuid
+          nullable: true
         type:
           type: string
+          nullable: true
           enum:
             - LTFT
+            - null
         wte:
+          maximum: 1
           type: number
           format: double
+          nullable: true
         startDate:
           type: string
           format: date
+          nullable: true
         endDate:
           type: string
           format: date
+          nullable: true
+    CctSnapshotDto:
+      required:
+        - calculationId
+        - calculation
+      type: object
+      nullable: true
+      properties:
+        calculationId:
+          type: string
+          format: uuid
+        calculation:
+          $ref: '#/components/schemas/CctCalculationDto'
+    CctCalculationDto:
+      required:
+        - lastModified
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+        name:
+          maxLength: 4096
+          type: string
+          nullable: true
+        programmeDetails:
+          $ref: '#/components/schemas/CctProgrammeDetailsDto'
+        changes:
+          type: array
+          maxItems: 50
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CctCalculatedChangeDto'
+        result:
+          $ref: '#/components/schemas/CctResultDto'
+        created:
+          type: string
+          format: date-time
+          nullable: true
+        lastModified:
+          type: string
+          format: date-time
+    CctProgrammeDetailsDto:
+      type: object
+      nullable: true
+      properties:
+        specialty:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        lengthMonths:
+          type: integer
+          format: int32
+          nullable: true
+        lengthOverrideNotes:
+          maxLength: 4096
+          type: string
+          nullable: true
+        startGrade:
+          type: string
+          nullable: true
+        startGradeOverrideNotes:
+          maxLength: 4096
+          type: string
+          nullable: true
+        additionalTrainingTime:
+          type: array
+          maxItems: 20
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CctTrainingTimeDto'
+        acceleratedTrainingTime:
+          type: array
+          maxItems: 20
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CctTrainingTimeDto'
+        eighteenMonthFinalGrade:
+          type: string
+          nullable: true
+        eighteenMonthFinalGradeNotes:
+          maxLength: 4096
+          type: string
+          nullable: true
+        skippedGrade:
+          type: string
+          nullable: true
+        skippedGradeNotes:
+          maxLength: 4096
+          type: string
+          nullable: true
+    CctTrainingTimeDto:
+      required:
+        - months
+      type: object
+      properties:
+        grade:
+          type: string
+          nullable: true
+        months:
+          type: integer
+          format: int32
+        notes:
+          type: string
+          maxLength: 1000
+          nullable: true
+    CctCalculatedChangeDto:
+      type: object
+      properties:
+        type:
+          type: string
+          nullable: true
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        wte:
+          type: number
+          format: double
+          nullable: true
+        countsTowardsCompletion:
+          type: boolean
+        notes:
+          type: string
+          maxLength: 1000
+          nullable: true
+        calendarMonths:
+          type: number
+          format: double
+          nullable: true
+        wteMonths:
+          type: number
+          format: double
+          nullable: true
+    CctResultDto:
+      type: object
+      nullable: true
+      properties:
         cctDate:
           type: string
           format: date
+          nullable: true
+        originalProgrammeEndDate:
+          type: string
+          format: date
+          nullable: true
+        adjustedProgrammeEndDate:
+          type: string
+          format: date
+          nullable: true
+        totalCalendarMonthsCompleted:
+          type: number
+          format: double
+          nullable: true
+        totalWteMonthsCompleted:
+          type: number
+          format: double
+          nullable: true
+        monthsRemaining:
+          type: number
+          format: double
+          nullable: true
+        assumedFullTimePeriods:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CctAssumedFullTimePeriodDto'
+        projection:
+          $ref: '#/components/schemas/CctProjectionDto'
+        gradeProgression:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/CctGradeYearDto'
+    CctGradeYearDto:
+      type: object
+      properties:
+        yearNumber:
+          type: integer
+          format: int32
+        grade:
+          type: string
+          nullable: true
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        skippedGradeBeforeThisRow:
+          type: string
+          nullable: true
+        extendedToEighteenMonths:
+          type: boolean
+        exceedsKnownTrainingGrade:
+          type: boolean
+        additionalMonths:
+          type: integer
+          format: int32
+        acceleratedMonths:
+          type: integer
+          format: int32
+    CctAssumedFullTimePeriodDto:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        months:
+          type: number
+          format: double
+          nullable: true
+    CctProjectionDto:
+      type: object
+      nullable: true
+      properties:
+        startDate:
+          type: string
+          format: date
+          nullable: true
+        wte:
+          type: number
+          format: double
+          nullable: true
+        calendarMonths:
+          type: number
+          format: double
+          nullable: true
+        wteMonths:
+          type: number
+          format: double
+          nullable: true
     DeclarationsDto:
       type: object
       properties:
@@ -1514,6 +1814,8 @@ components:
           $ref: '#/components/schemas/DiscussionsDto'
         change:
           $ref: '#/components/schemas/CctChangeDto'
+        cctSnapshot:
+          $ref: '#/components/schemas/CctSnapshotDto'
         reasons:
           $ref: '#/components/schemas/ReasonsDto'
         tpdEmailStatus:
@@ -1791,3 +2093,31 @@ components:
             $ref: '#/components/schemas/LtftAdminSummaryDto'
         page:
           $ref: '#/components/schemas/PageMetadata'
+    ProblemDetail:
+      type: object
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+          format: int32
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri
+        properties:
+          type: object
+          properties:
+            errors:
+              type: array
+              items:
+                type: object
+                properties:
+                  pointer:
+                    type: string
+                  detail:
+                    type: string
