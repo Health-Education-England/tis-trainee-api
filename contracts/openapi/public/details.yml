@@ -1283,12 +1283,12 @@ components:
           type: string
     TraineeProfileDto:
       required:
-        - traineeId
+        - traineeTisId
       type: object
       properties:
         id:
           type: string
-        traineeId:
+        traineeTisId:
           type: string
         personalDetails:
           $ref: "#/components/schemas/PersonalDetailsDto"
